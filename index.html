@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RHA Rental Inventory</title>
+<style>
+:root{--bg:#f6f7f4;--surf:#fff;--ink:#17201c;--mute:#5d6a63;--line:#dde2dc;--green:#18453b;--on:#fff;--warn:#b42318;--warnbg:#fdecea;--ok:#1d6b45;--okbg:#e4f3ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--surf:#18211d;--ink:#e8eee9;--mute:#9aa8a0;--line:#2a3730;--green:#5fb596;--on:#08140f;--warn:#ff8a7a;--warnbg:#3a1c18;--ok:#74d3a0;--okbg:#17301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101613;--surf:#18211d;--ink:#e8eee9;--mute:#9aa8a0;--line:#2a3730;--green:#5fb596;--on:#08140f;--warn:#ff8a7a;--warnbg:#3a1c18;--ok:#74d3a0;--okbg:#17301f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--green);color:var(--on);padding:18px 16px 0}
+.wrap{max-width:980px;margin:0 auto}
+h1{font:600 26px/1.15 Georgia,"Times New Roman",serif;margin:0 0 4px}
+.sub{opacity:.85;margin:0 0 14px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:transparent;color:inherit;opacity:.75;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{opacity:1;border-bottom-color:currentColor}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0}
+input[type=search]{flex:1;min-width:180px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--green);background:var(--green);color:var(--on);border-radius:6px;padding:8px 14px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--green)}
+.btn:disabled{opacity:.45;cursor:default}
+.note{background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--green);padding:10px 12px;margin-bottom:12px;border-radius:6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.row .grow{flex:1;min-width:0}
+.row b{display:block}
+.mute{color:var(--mute);font-size:13px}
+.lbl{font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:5px 8px;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--okbg);color:var(--ok);white-space:nowrap}
+.tag.bad{background:var(--warnbg);color:var(--warn)}
+.tag.off{background:var(--bg);color:var(--mute)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card.over{border-color:var(--warn)}
+.card h3{margin:0 0 2px;font-size:17px}
+.card .row{margin:8px 0 0;border-radius:6px}
+.cart{position:sticky;bottom:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);border-color:var(--green)}
+.cart form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tw{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:9}
+@media (max-width:520px){.row{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>RHA rental inventory</h1>
+<p class="sub" id="sub">Loading…</p>
+<nav role="tablist" id="nav"></nav>
+</div></header>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<script type="application/json" id="seed">{"cat": [[1, "PlayStation Console", "Hardware"], [2, "Xbox Console", "Hardware"], [3, "Xbox Console", "Hardware"], [4, "Xbox Controller", "Hardware"], [5, "Xbox Controller", "Hardware"], [6, "Xbox Controller", "Hardware"], [7, "Xbox Controller", "Hardware"], [8, "PlayStation Controller", "Hardware"], [9, "PlayStation Controller", "Hardware"], [10, "PlayStation Controller", "Hardware"], [11, "PlayStation Controller", "Hardware"], [12, "Xbox Controller", "Hardware"], [13, "Screen Monitor", "Hardware"], [14, "Screen Monitor", "Hardware"], [15, "Screen Monitor", "Hardware"], [16, "Screen Monitor", "Hardware"], [17, "Screen Monitor", "Hardware"], [18, "Screen Monitor", "Hardware"], [19, "Screen Monitor", "Hardware"], [20, "Screen Monitor", "Hardware"], [21, "Screen Monitor", "Hardware"], [22, "Camera", "Hardware"], [23, "Nintendo Switch Console", "Hardware"], [24, "Nintendo Switch Controller", "Hardware"], [25, "Xbox Controller", "Hardware"], [26, "Xbox Console", "Hardware"], [27, "Split Fiction", "PlayStation Games"], [28, "Split Fiction", "PlayStation Games"], [29, "Helldivers 2", "PlayStation Games"], [30, "Helldivers 2", "PlayStation Games"], [31, "Gears of War Reloaded", "PlayStation Games"], [32, "Stalker 2", "PlayStation Games"], [33, "Last of Us 2 Remastered", "PlayStation Games"], [34, "Last of Us 2 Remastered", "PlayStation Games"], [35, "It Takes Two", "Xbox Games"], [36, "It Takes Two", "Xbox Games"], [37, "It Takes Two", "Xbox Games"], [38, "Overcooked", "Xbox Games"], [39, "Overcooked", "Xbox Games"], [40, "Overcooked", "Xbox Games"], [41, "Mortal Kombat 11", "Xbox Games"], [42, "Mortal Kombat 11", "Xbox Games"], [43, "Mortal Kombat 11", "Xbox Games"], [44, "Diablo IV", "Xbox Games"], [45, "Diablo IV", "Xbox Games"], [46, "Diablo IV", "Xbox Games"], [47, "Battlefield 6", "Xbox Games"], [48, "Battlefield 6", "Xbox Games"], [49, "Destiny 2", "Xbox Games"], [50, "Destiny 2", "Xbox Games"], [51, "Destiny 2", "Xbox Games"], [52, "Human Fall Flat", "Xbox Games"], [53, "Jackbox Party Pack 7", "Nintendo Games"], [54, "Jackbox Party Pack 7", "Nintendo Games"], [55, "Just Dance 2022", "Nintendo Games"], [64, "Super Mario 3D World + Bowser's Fury", "Nintendo Games"], [65, "Super Mario 3D World + Bowser's Fury", "Nintendo Games"], [67, "Super Mario Bros. Wonder", "Nintendo Games"], [68, "Mario Kart 8 Deluxe", "Nintendo Games"], [69, "Mario Kart 8 Deluxe", "Nintendo Games"], [72, "Super Smash Bros. Ultimate", "Nintendo Games"], [73, "Super Smash Bros. Ultimate", "Nintendo Games"], [74, "Nintendo Switch Console", "Hardware"], [83, "Nintendo Switch Joy-Con- Neon Green", "Hardware"], [84, "Nintendo Switch Joy-Con- Blue", "Hardware"], [85, "Nintendo Switch Console", "Hardware"], [86, "Nintendo Switch Joy-Con- Red", "Hardware"], [87, "Nintendo Switch Joy-Con- Blue", "Hardware"], [77, "Nintendo Switch Joy-Con- Blue", "Hardware"], [78, "Nintendo Switch Joy-Con- Red", "Hardware"], [79, "Nintendo Switch Joy-Con- Green", "Hardware"], [80, "Nintendo Switch Joy-Con- Pink", "Hardware"], [81, "Nintendo Switch Joy-Con- Aqua Green", "Hardware"], [82, "Nintendo Switch Joy-Con- Purple", "Hardware"], [76, "Nintendo Switch Pro-Controller_1", "Hardware"], [75, "Nintendo Switch Pro-Controller_2", "Hardware"], [26, "Speaker", "Hardware"], [90, "Speaker", "Hardware"], [91, "Microphone", "Hardware"], [93, "LED PROJECTOR", "Hardware"], [94, "Inflatable Screen", "Hardware"], [57, "Just Dance 2022", "Nintendo Games"], [58, "Mario Kart 8 Deluxe", "Nintendo Games"], [59, "Mario Party Superstars", "Nintendo Games"], [60, "Super Smash Bros. Ultimate", "Nintendo Games"], [95, "Screen Monitor", "Hardware"], [96, "Screen Monitor", "Hardware"], [97, "Screen Monitor", "Hardware"], [98, "Screen Monitor", "Hardware"], [99, "Screen Monitor", "Hardware"], [100, "Tripod Projector", "Hardware"], [101, "Nikon COOPLIX L340 Camera", "Hardware"], [106, "DVD CAM", "Hardware"], [102, "What Do You Meme? NSFW Expansion Deck", "Games"], [104, "Poker Cards x4", "Games"], [107, "WHAT DO YOU MEME? Expansion pack #1", "Games"], [108, "WHAT DO YOU MEME? GAME OF THRONES", "Games"], [109, "WHAT DO YOU MEME? MEAN GIRLS", "Games"], [110, "WHAT DO YOU MEME? Expansion pack #2", "Games"], [111, "SUPERFIGHT THE WALKING DEAD", "Games"], [112, "WHAT DO YOU MEME? Sponge Bob", "Games"], [113, "MILLION DOLLARS BUT GAME", "Games"], [114, "SUPERFIGHT Full Game", "Games"], [115, "SUPERFIGHT DUNGEON MODE", "Games"], [116, "SUPERFIGHT THE PURPLE DECK 2", "Games"], [117, "SUPERFIGHT THE RED DECK 2", "Games"], [118, "SUPERFIGHT FORTRESS MODE", "Games"], [119, "AVIATOR Poker Cards", "Games"], [120, "AVIATOR Poker Cards", "Games"], [121, "SUPERFIGHT NAUGHTY & NICE DECK", "Games"], [122, "SUPERFIGHT THE NICE DECK", "Games"], [123, "SUPERFIGHT HERO MACHINE", "Games"], [124, "SUPERFIGHT HORROR DECK", "Games"], [125, "SUPERFIGHT THE NERDY DIRTY DECK", "Games"], [126, "SUPERFIGHT STREET FIGHTER Expansion Deck", "Games"], [127, "SUPERFIGHT HISTORY DECK", "Games"], [128, "SUPERFIGHT SCI FI DECK", "Games"], [129, "SUPERFIGHT SWORD AND SORCERY DECK", "Games"], [130, "SUPERFIGHT EXPANSION ONE DECK", "Games"], [131, "SUPERFIGHT ANIME DECK", "Games"], [132, "SUPERFIGHT MIND CRACK DECK", "Games"], [133, "SUPERFIGHT DYSTOPIA DECK", "Games"], [134, "SUPERFIGHT ORANGE DECK", "Games"], [136, "SUPERFIGHT 80's DECK", "Games"], [137, "MILLION DOLLARS BUT...EXPANSION 2 PACK", "Games"], [138, "MILLION DOLLARS BUT...EXPANSION 1 PACK", "Games"], [139, "MILLION DOLLARS BUT...HOLIDAY PACK", "Games"], [140, "GOLDEN GLITTER POKER CARDS", "Games"], [142, "GOLDEN GLITTER POKER CARDS", "Games"], [143, "GOLDEN GLITTER POKER CARDS", "Games"], [144, "GOLDEN GLITTER POKER CARDS", "Games"], [145, "GOLDEN GLITTER POKER CARDS", "Games"], [146, "GOLDEN GLITTER POKER CARDS", "Games"], [147, "SILVER GLITTER POKER CARDS", "Games"], [148, "SILVER GLITTER POKER CARDS", "Games"], [149, "SILVER GLITTER POKER CARDS", "Games"], [150, "SILVER GLITTER POKER CARDS", "Games"], [151, "SILVER GLITTER POKER CARDS", "Games"], [152, "SILVER GLITTER POKER CARDS", "Games"], [153, "SILVER GLITTER POKER CARDS", "Games"], [154, "SILVER GLITTER POKER CARDS", "Games"], [155, "SILVER GLITTER POKER CARDS", "Games"], [156, "SILVER GLITTER POKER CARDS", "Games"], [157, "SILVER GLITTER POKER CARDS", "Games"], [158, "BLACK GLITTER POKER CARDS", "Games"], [159, "BLACK GLITTER POKER CARDS", "Games"], [160, "RHA POKER CARDS", "Games"], [161, "TRIAL BY TROLLEY", "Games"], [162, "TRI OMINOS", "Games"], [163, "TRI OMINOS", "Games"], [164, "TRI OMINOS", "Games"], [165, "Chutes and Ladders", "Games"], [166, "HERD MENTALITY", "Games"], [167, "Casino Game Table Cloth", "Games"], [168, "Jenga", "Games"], [169, "Pictionary Second Edition", "Games"], [170, "POP-O-MATIC TROUBLE GAME", "Games"], [171, "Rack O Game", "Games"], [172, "APPLES TO APPLES", "Games"], [173, "Joking Hazard", "Games"], [174, "Taboo", "Games"], [175, "Unstable Unicorns (NSFW expansion pack)", "Games"], [176, "Unstable Unicorns (Rainbow apocalypse expansion pack)", "Games"], [177, "Unstable Unicrons (Dragons expansion pack)", "Games"], [178, "Unstable Unicorns (Unicorns of Legend expansion pack)", "Games"], [179, "Deluxe Bingo 50", "Games"], [180, "The game of LIFE", "Games"], [181, "Ladder Game", "Games"], [182, "Poker Chips", "Games"]], "sup": [["General Supplies", "Cherry Cotton Candy (bags)", 10], ["General Supplies", "Blue Raspberry Cotton Candy (bags)", 10], ["General Supplies", "Strawberry Cotton Candy (bags)", 11], ["General Supplies", "Coffee Cups", 75], ["General Supplies", "Popcorn Bags", 300], ["General Supplies", "Coffee Covers", 90], ["General Supplies", "Popcorn Kernel Bags", 49], ["General Supplies", "Football", 4], ["General Supplies", "Bubble wands box", 1], ["General Supplies", "Sidewalk chalk box", 1], ["ME equipment", "Microphone Cords", 1], ["General Supplies", "Orange Vests", 2], ["General Supplies", "Sugar bags (cups)", 2], ["General Supplies", "Coffee Sticks (cups)", 1], ["General Supplies", "Trophies", 3], ["General Supplies", "Mirrors", 12], ["General Supplies", "Graduation Cords", 7], ["ME equipment", "Tripods", 3]], "log": []}</script>
+<script>
+const D=JSON.parse(document.getElementById('seed').textContent);
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(x,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e};
+const pad=n=>String(n).padStart(2,'0');
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})();
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const diff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const fmt=s=>{if(!s)return '';const[y,m,d]=s.split('-');return m+'/'+d+'/'+y};
+const key=s=>String(s).trim().toLowerCase();
+const mk=(id,n,item,cat)=>({id,n:Number(n),item,cat,k:key(item)});
+let C=D.cat.map(([n,item,cat],i)=>mk('i'+i,n,item,cat)),S=D.sup.map(([cat,item,qty],i)=>({id:'u'+i,cat,item,qty}));
+let rows=[],db=null,loaded=false,tab='hand',cart=[],q='',catF='',invQ='',invF='';
+const isOpen=r=>!r.ret;
+const outNow=(n,k)=>rows.find(r=>isOpen(r)&&r.label==n&&key(r.item)===k);
+const late=r=>isOpen(r)?r.due<today:r.ret>r.due;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+const API='https://script.google.com/macros/s/AKfycbyuk18grf4JBvu4irLcgZfdvJvMgO820TTDs0htUJtOD1usYWoDKMNW0Ex9iqc9RphGkA/exec';
+let CODE='',locked=false,err=false;try{CODE=localStorage.getItem('rhaCode')||''}catch(e){}
+async function load(){try{const j=await(await fetch(API+'?code='+encodeURIComponent(CODE))).json();err=false;if(j.error){locked=true;loaded=true;render();return}locked=false;
+C=j.items.map(x=>mk(x.id,x.n,x.item,x.cat));S=j.supplies.map(x=>({...x,qty:Number(x.qty)||0}));rows=j.rentals.map(x=>({...x,label:Number(x.label)}));loaded=true;render()}catch(e){err=true;loaded=true;render()}}
+async function send(w){const j=await(await fetch(API,{method:'POST',body:JSON.stringify({code:CODE,writes:w})})).json();if(j.error)throw new Error(j.error);await load()}
+function loginBox(){const i=h('input',{type:'password',placeholder:'Team code','aria-label':'Team code'});return h('form',{class:'card',onsubmit:e=>{e.preventDefault();CODE=i.value.trim();try{localStorage.setItem('rhaCode',CODE)}catch(x){}load()}},h('h3',null,'Enter the team code'),h('p',{class:'mute'},'Ask an RHA officer if you don’t have it.'),i,' ',h('button',{class:'btn',type:'submit'},'Open'))}
+function types(){const m=new Map();for(const c of C){if(!m.has(c.k))m.set(c.k,{k:c.k,item:c.item.trim(),cat:c.cat,items:[]});m.get(c.k).items.push(c)}
+for(const t of m.values()){t.free=t.items.filter(c=>!outNow(c.n,c.k)&&!cart.some(x=>x.n===c.n&&x.k===c.k)).sort((a,b)=>a.n-b.n)}return[...m.values()]}
+function setTab(t){tab=t;render()}
+function render(){
+const o=rows.filter(isOpen),od=o.filter(r=>r.due<today);
+document.getElementById('sub').textContent=!loaded?'Loading…':o.length+' item'+(o.length===1?'':'s')+' out'+(od.length?', '+od.length+' overdue':'');
+const nav=document.getElementById('nav');nav.replaceChildren(...[['hand','Hand out'],['out','Out now'+(o.length?' ('+o.length+')':'')],['inv','Inventory'],['sup','Supplies'],['hist','History']].map(([k,l])=>h('button',{role:'tab','aria-selected':tab===k,onclick:()=>setTab(k)},l)));
+const m=document.getElementById('main');m.replaceChildren();
+if(locked){m.append(loginBox());return}
+if(API.startsWith('PASTE'))m.append(h('div',{class:'note'},'Not connected yet. Follow SETUP.md to paste in the Google Sheet web app URL.'));else if(err)m.append(h('div',{class:'note'},'Can’t reach the Google Sheet. Check your connection; this page retries every 30 seconds.'));
+if(loaded&&!locked&&!err&&!C.length)m.append(h('div',{class:'note'},'Nothing is stored yet. ',h('button',{class:'btn',onclick:importSeed},'Import '+D.cat.length+' items and '+D.sup.length+' supplies')));else if(loaded&&!locked&&!err&&!rows.length)m.append(h('div',{class:'note'},'No rentals logged. To bring in the old log, choose rental-log-private.json: ',h('input',{type:'file',accept:'.json','aria-label':'Rental log file',onchange:e=>importLog(e.target.files[0])})));
+({hand:hand,out:outTab,inv:inv,sup:sup,hist:hist})[tab](m)}
+function hand(m){
+const bar=h('div',{class:'bar'});const s=h('input',{type:'search',placeholder:'Find an item, e.g. Xbox Controller','aria-label':'Find an item',value:q});
+const cs=h('select',{'aria-label':'Category'},h('option',{value:''},'All categories'),[...new Set(C.map(c=>c.cat))].map(c=>h('option',{value:c,selected:c===catF},c)));
+const list=h('div');const draw=()=>{list.replaceChildren();const ts=types().filter(t=>(!catF||t.cat===catF)&&(!q||t.k.includes(key(q))));
+if(!ts.length)list.append(h('div',{class:'empty'},'No items match.'));
+for(const t of ts)list.append(h('div',{class:'row'},h('div',{class:'grow'},h('b',null,t.item),h('span',{class:'mute'},t.cat+' · '+t.free.length+' of '+t.items.length+' available')),
+t.free.length?[h('span',{class:'lbl','aria-label':'Next label'},'#'+t.free[0].n),h('button',{class:'btn',onclick:()=>{cart.push({n:t.free[0].n,k:t.k,item:t.item});render()}},'Add')]:h('span',{class:'tag off'},'None available')))};
+s.addEventListener('input',()=>{q=s.value;draw()});cs.addEventListener('change',()=>{catF=cs.value;draw()});
+bar.append(s,cs);m.append(bar,list);draw();if(cart.length)m.append(cartBox())}
+function cartBox(){
+const nm=h('input',{required:true,placeholder:'Renter name','aria-label':'Renter name',autocomplete:'off'}),em=h('input',{required:true,type:'email',placeholder:'MSU email','aria-label':'Renter email'}),du=h('input',{required:true,type:'date',value:addDays(today,3),min:today,'aria-label':'Due date'});
+const f=h('form',{onsubmit:async e=>{e.preventDefault();const id0=Date.now();try{await send(cart.map((c,i)=>({op:'set',sheet:'rentals',id:'r'+id0+'-'+i,data:{label:c.n,item:c.item,name:nm.value.trim(),email:em.value.trim().toLowerCase(),out:today,due:du.value,ret:null}})));toast('Logged '+cart.length+' item'+(cart.length>1?'s':'')+' for '+nm.value.trim());cart=[];tab='out';render()}catch(x){toast('Could not save. Try again.')}}},nm,em,du,h('button',{class:'btn',type:'submit'},'Log rental'));
+return h('div',{class:'card cart'},h('b',null,'Giving out '+cart.length+' item'+(cart.length>1?'s':'')),
+cart.map((c,i)=>h('div',{class:'row'},h('span',{class:'lbl'},'#'+c.n),h('span',{class:'grow'},c.item),h('button',{class:'btn alt',onclick:()=>{cart.splice(i,1);render()}},'Remove'))),f)}
+async function giveBack(rs){try{await send(rs.map(r=>({op:'set',sheet:'rentals',id:r.id,data:{...r,ret:today}})));toast('Marked returned')}catch(x){toast('Could not save. Try again.')}render()}
+function outTab(m){
+const o=rows.filter(isOpen);if(!o.length){m.append(h('div',{class:'empty'},'Nothing is out right now.'));return}
+const g={};for(const r of o)(g[key(r.name)+'|'+key(r.email)]??=[]).push(r);
+Object.values(g).sort((a,b)=>a[0].due.localeCompare(b[0].due)).forEach(rs=>{const x=rs[0],dd=diff(x.due,today);
+m.append(h('div',{class:'card'+(dd>0?' over':'')},h('div',{class:'row',style:'border:0;padding:0;margin:0;background:none'},h('div',{class:'grow'},h('h3',null,x.name),h('span',{class:'mute'},x.email)),dd>0?h('span',{class:'tag bad'},dd+' day'+(dd>1?'s':'')+' overdue'):h('span',{class:'tag'},'Due '+fmt(x.due)),rs.length>1?h('button',{class:'btn alt',onclick:()=>giveBack(rs)},'Return all'):null),
+rs.map(r=>h('div',{class:'row'},h('span',{class:'lbl'},'#'+r.label),h('div',{class:'grow'},r.item,h('span',{class:'mute'},' · out '+fmt(r.out)+', due '+fmt(r.due))),h('button',{class:'btn',onclick:()=>giveBack([r])},'Returned')))))})}
+let editId=null,delId=null;
+const catsList=()=>h('datalist',{id:'cats'},[...new Set([...C,...S].map(c=>c.cat))].map(c=>h('option',{value:c})));
+const wr=(col,id,d)=>send([{op:'set',sheet:col,id,data:d}]);
+const rm=(col,id)=>send([{op:'delete',sheet:col,id}]);
+const run=async f=>{try{await f();editId=delId=null}catch(e){toast('Could not save. Only editors can change inventory.')}render()};
+function inv(m){
+const dup=[...new Set(C.map(c=>c.n).filter((n,i,a)=>a.indexOf(n)!==i))];
+if(dup.length)m.append(h('div',{class:'note'},'Duplicate label numbers: '+dup.map(n=>'#'+n).join(', ')+'. Edit one so every physical item has its own number.'));
+const nn=h('input',{placeholder:'Item name','aria-label':'Item name',required:true}),nc=h('input',{placeholder:'Category',list:'cats','aria-label':'Category',required:true}),nl=h('input',{type:'number',min:1,value:Math.max(0,...C.map(c=>c.n))+1,'aria-label':'Label number',style:'width:90px'});
+m.append(catsList(),h('form',{class:'bar',onsubmit:e=>{e.preventDefault();run(()=>wr('items','i'+Date.now(),{n:+nl.value,item:nn.value.trim(),cat:nc.value.trim()}))}},nn,nc,nl,h('button',{class:'btn',type:'submit'},'Add item')));
+const s=h('input',{type:'search',placeholder:'Search by name or label #','aria-label':'Search inventory',value:invQ,oninput:e=>{invQ=e.target.value;draw()}});
+const sf=h('select',{'aria-label':'Status',onchange:e=>{invF=e.target.value;draw()}},[['','All'],['out','Out'],['in','Available']].map(([v,l])=>h('option',{value:v,selected:v===invF},l)));
+const tb=h('tbody');const tw=h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,['Label','Item','Category','Status','Manage'].map(x=>h('th',null,x)))),tb));
+const draw=()=>{tb.replaceChildren();const t=key(invQ);C.slice().sort((a,b)=>a.n-b.n).forEach(c=>{if(t&&!(c.k.includes(t)||String(c.n)===t))return;const r=outNow(c.n,c.k);if(invF==='out'&&!r||invF==='in'&&r)return;
+if(editId===c.id){const en=h('input',{value:c.item,'aria-label':'Item name'}),ec=h('input',{value:c.cat,list:'cats','aria-label':'Category'}),el=h('input',{type:'number',value:c.n,style:'width:80px','aria-label':'Label number'});
+tb.append(h('tr',null,h('td',null,el),h('td',null,en),h('td',null,ec),h('td',null),h('td',null,h('button',{class:'btn',onclick:()=>run(()=>wr('items',c.id,{n:+el.value,item:en.value.trim(),cat:ec.value.trim()}))},'Save'),' ',h('button',{class:'btn alt',onclick:()=>{editId=null;render()}},'Cancel'))));return}
+tb.append(h('tr',null,h('td',null,h('span',{class:'lbl'},'#'+c.n)),h('td',null,c.item),h('td',{class:'mute'},c.cat),h('td',null,r?h('span',{class:'tag'+(late(r)?' bad':'')},'Out · '+r.name):h('span',{class:'tag'},'Available')),
+h('td',null,h('button',{class:'btn alt',onclick:()=>{editId=c.id;render()}},'Edit'),' ',delId===c.id?h('button',{class:'btn',onclick:()=>run(()=>rm('items',c.id))},'Confirm remove'):h('button',{class:'btn alt',disabled:!!r,title:r?'Return it before removing':null,onclick:()=>{delId=c.id;render()}},'Remove'))))});
+if(!tb.children.length)tb.append(h('tr',null,h('td',{colspan:5,class:'empty'},'No items match.')))};
+m.append(h('div',{class:'bar'},s,sf),tw);draw()}
+function sup(m){
+const nc=h('input',{placeholder:'Category',list:'cats','aria-label':'Category',required:true}),ni=h('input',{placeholder:'Supply name','aria-label':'Supply name',required:true}),nq=h('input',{type:'number',min:0,value:0,style:'width:90px','aria-label':'Quantity'});
+m.append(catsList(),h('form',{class:'bar',onsubmit:e=>{e.preventDefault();run(()=>wr('supplies','u'+Date.now(),{cat:nc.value.trim(),item:ni.value.trim(),qty:+nq.value}))}},ni,nc,nq,h('button',{class:'btn',type:'submit'},'Add supply')));
+if(!S.length){m.append(h('div',{class:'empty'},'No supplies yet.'));return}
+const set=(u,q)=>run(()=>wr('supplies',u.id,{cat:u.cat,item:u.item,qty:Math.max(0,q)}));
+m.append(h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,['Supply','Category','Quantity',''].map(x=>h('th',null,x)))),h('tbody',null,S.slice().sort((a,b)=>a.cat.localeCompare(b.cat)||a.item.localeCompare(b.item)).map(u=>h('tr',null,h('td',null,u.item),h('td',{class:'mute'},u.cat),
+h('td',null,h('button',{class:'btn alt','aria-label':'Decrease '+u.item,onclick:()=>set(u,u.qty-1)},'−'),' ',h('input',{type:'number',min:0,value:u.qty,style:'width:80px','aria-label':u.item+' quantity',onchange:e=>set(u,+e.target.value)}),' ',h('button',{class:'btn alt','aria-label':'Increase '+u.item,onclick:()=>set(u,u.qty+1)},'+')),
+h('td',null,delId===u.id?h('button',{class:'btn',onclick:()=>run(()=>rm('supplies',u.id))},'Confirm remove'):h('button',{class:'btn alt',onclick:()=>{delId=u.id;render()}},'Remove'))))))))}
+function hist(m){
+if(!rows.length){m.append(h('div',{class:'empty'},'No rentals logged yet.'));return}
+const rs=rows.slice().sort((a,b)=>b.out.localeCompare(a.out)||b.id.localeCompare(a.id));
+m.append(h('div',{class:'tw'},h('table',null,h('thead',null,h('tr',null,['Out','Renter','Item','Due','Returned'].map(x=>h('th',null,x)))),h('tbody',null,rs.map(r=>h('tr',null,h('td',null,fmt(r.out)),h('td',null,r.name,h('div',{class:'mute'},r.email)),h('td',null,'#'+r.label+' '+r.item),h('td',null,fmt(r.due)),h('td',null,r.ret?fmt(r.ret):h('span',{class:'tag bad'},'Out'),late(r)&&r.ret?h('span',{class:'tag bad',style:'margin-left:6px'},diff(r.due,r.ret)+'d late'):null)))))))}
+async function importSeed(){toast('Importing…');try{await send([...D.cat.map((x,i)=>({op:'set',sheet:'items',id:'i'+i,data:{n:x[0],item:x[1],cat:x[2]}})),...D.sup.map((x,i)=>({op:'set',sheet:'supplies',id:'u'+i,data:{cat:x[0],item:x[1],qty:x[2]}}))]);toast('Imported')}catch(e){toast('Import failed. Check the team code and web app URL.')}}
+async function importLog(f){if(!f)return;try{const a=JSON.parse(await f.text());await send(a.map((r,i)=>({op:'set',sheet:'rentals',id:'s'+String(i+1).padStart(3,'0'),data:r})));toast('Imported '+a.length+' rentals')}catch(e){toast('Import failed. Use rental-log-private.json.')}}
+render();load();
+setInterval(()=>{const a=document.activeElement;if(!cart.length&&!(a&&['INPUT','SELECT'].includes(a.tagName)))load()},30000);
+</script>
+</body>
+</html>
