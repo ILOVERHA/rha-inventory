@@ -48,9 +48,9 @@ h2{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.05e
 <div id="cart"></div>
 <div class="foot" id="foot"></div>
 </main>
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?t='+Date.now()+'"><\/script>')</script>
 <script>
-const API=window.RHA_API||'https://script.google.com/macros/s/AKfycbxrxsdzxAbMfEsrUIq8RoPSv_xILg60LKfe95cEjmsY9MUmFViD2DlkuZmLr2IdJ7JyOg/exec';
+const API=window.RHA_API||'PASTE_YOUR_WEB_APP_URL_HERE';
 let items=[];
 const $=id=>document.getElementById(id);
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in a||{}){if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else e.setAttribute(x,a[x])}for(const c of k)e.append(c);return e};
@@ -72,7 +72,8 @@ h('div',{class:'bar'},f,cp,window.RHA_FORM_URL?h('a',{class:'btn alt',href:windo
 h('small',{},'Paste these numbers into the rental form. Adding to your cart does not reserve anything; your rental is only requested when you submit the form.'),h('button',{class:'btn alt',onclick:()=>setCart([])},'Clear cart'))}
 async function load(){
 if(API.startsWith('PASTE')){$('sub').textContent='This page isn’t connected yet.';return}
-try{const j=await(await fetch(API+'?view=public')).json();items=j.items||[];
+try{const j=await(await fetch(API+'?view=public&t='+Date.now(),{cache:'no-store'})).json();items=j.items||[];
+if(items.length&&items[0].n===undefined){$('sub').textContent='The Google script is out of date. Redeploy Code.gs as a new version.';return}
 const n=items.filter(i=>!i.out).length;$('sub').textContent=n+' of '+items.length+' items available to rent right now';
 const cats=[...new Set(items.map(i=>i.cat))].sort();$('c').append(...cats.map(x=>h('option',{value:x},x)));
 $('foot').textContent='Updated '+new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'});draw();drawCart()}
