@@ -6,6 +6,8 @@ Rental inventory and checkout tracker for the Residence Halls Association (RHA) 
 
 - **Public availability page** (`public.html`): browse RHA's equipment and games, see label numbers and what's available, and build a cart of label numbers to paste into the rental request form.
 - **Team site** (`index.html`): for RHA officers only. Log rentals and returns, manage inventory and supplies, and track overdue items. Requires a team code.
+Team site (officers, needs the team code): https://iloverha.github.io/rha-inventory/
+Public page (renters, with the cart): https://iloverha.github.io/rha-inventory/public.html
 
 ## How it works
 
