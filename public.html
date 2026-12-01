@@ -1,279 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <title>RHA Rentals: What’s Available</title>
-    <style>
-      :root {
-        --bg: #f6f7f4;
-        --surf: #fff;
-        --ink: #17201c;
-        --mute: #5d6a63;
-        --line: #dde2dc;
-        --green: #18453b;
-        --on: #fff;
-        --ok: #1d6b45;
-        --okbg: #e4f3ea;
-        --off: #8a5a00;
-        --offbg: #fff1d6;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-        color-scheme: light;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #101613;
-          --surf: #18211d;
-          --ink: #e8eee9;
-          --mute: #9aa8a0;
-          --line: #2a3730;
-          --green: #5fb596;
-          --on: #08140f;
-          --ok: #74d3a0;
-          --okbg: #17301f;
-          --off: #f0c36a;
-          --offbg: #33270d;
-          color-scheme: dark;
-        }
-      }
-      :root[data-theme="dark"] {
-        --bg: #101613;
-        --surf: #18211d;
-        --ink: #e8eee9;
-        --mute: #9aa8a0;
-        --line: #2a3730;
-        --green: #5fb596;
-        --on: #08140f;
-        --ok: #74d3a0;
-        --okbg: #17301f;
-        --off: #f0c36a;
-        --offbg: #33270d;
-        color-scheme: dark;
-      }
-      html {
-        scroll-padding-top: env(safe-area-inset-top, 0px);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          15px/1.45 system-ui,
-          -apple-system,
-          "Segoe UI",
-          sans-serif;
-      }
-      header {
-        background: var(--green);
-        color: var(--on);
-        padding: 20px 16px;
-      }
-      .wrap {
-        max-width: 860px;
-        margin: 0 auto;
-      }
-      h1 {
-        font:
-          600 26px/1.15 Georgia,
-          "Times New Roman",
-          serif;
-        margin: 0 0 4px;
-      }
-      header p {
-        margin: 0;
-        opacity: 0.88;
-      }
-      main {
-        max-width: 860px;
-        margin: 0 auto;
-        padding: 16px;
-      }
-      .bar {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 10px;
-      }
-      input,
-      select {
-        font: inherit;
-        color: var(--ink);
-        background: var(--surf);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 9px 10px;
-        min-width: 0;
-      }
-      input[type="search"] {
-        flex: 1;
-        min-width: 180px;
-      }
-      label.chk {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--mute);
-        margin-bottom: 14px;
-      }
-      h2 {
-        font-size: 14px;
-        color: var(--mute);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin: 20px 0 8px;
-      }
-      .row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        background: var(--surf);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 10px 12px;
-        margin-bottom: 6px;
-      }
-      .row .n {
-        flex: 1;
-        min-width: 0;
-        font-weight: 600;
-      }
-      .tag {
-        font-size: 12px;
-        font-weight: 700;
-        border-radius: 99px;
-        padding: 3px 10px;
-        background: var(--okbg);
-        color: var(--ok);
-        white-space: nowrap;
-      }
-      .tag.off {
-        background: var(--offbg);
-        color: var(--off);
-      }
-      .empty,
-      .foot {
-        color: var(--mute);
-        text-align: center;
-        padding: 20px;
-      }
-      .foot {
-        font-size: 13px;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <div class="wrap">
-        <h1>RHA rentals: what’s available</h1>
-        <p id="sub">Loading…</p>
-      </div>
-    </header>
-    <main>
-      <div class="bar">
-        <input
-          type="search"
-          id="q"
-          placeholder="Search, e.g. Xbox Controller"
-          aria-label="Search items"
-        /><select id="c" aria-label="Category">
-          <option value="">All categories</option>
-        </select>
-      </div>
-      <label class="chk"
-        ><input type="checkbox" id="all" /> Also show items that are currently
-        out</label
-      >
-      <div id="list"></div>
-      <div class="foot" id="foot"></div>
-    </main>
-    <script>
-      const API =
-        "https://script.google.com/macros/s/AKfycbwtVCBkPwc2Hkbg3dvIwqnO-lxJ9dp1ghLf9CdlZmGXHESciVSdaQjAJMYKdr4ARtEXrA/exec";
-      let items = [];
-      const $ = (id) => document.getElementById(id);
-      const h = (t, a, ...k) => {
-        const e = document.createElement(t);
-        for (const x in a || {}) e.setAttribute(x, a[x]);
-        for (const c of k) e.append(c);
-        return e;
-      };
-      function draw() {
-        const q = $("q").value.trim().toLowerCase(),
-          c = $("c").value,
-          all = $("all").checked,
-          box = $("list");
-        box.replaceChildren();
-        const rs = items.filter(
-          (i) =>
-            (all || i.left > 0) &&
-            (!c || i.cat === c) &&
-            (!q || i.item.toLowerCase().includes(q)),
-        );
-        if (!rs.length) {
-          box.append(h("div", { class: "empty" }, "Nothing matches."));
-          return;
-        }
-        const g = {};
-        rs.forEach((i) => (g[i.cat] ??= []).push(i));
-        Object.keys(g)
-          .sort()
-          .forEach((cat) => {
-            box.append(h("h2", {}, cat));
-            g[cat]
-              .sort((a, b) => a.item.localeCompare(b.item))
-              .forEach((i) =>
-                box.append(
-                  h(
-                    "div",
-                    { class: "row" },
-                    h("span", { class: "n" }, i.item),
-                    h(
-                      "span",
-                      { class: "tag" + (i.left ? "" : " off") },
-                      i.left
-                        ? i.left + " of " + i.total + " available"
-                        : "Currently out",
-                    ),
-                  ),
-                ),
-              );
-          });
-      }
-      async function load() {
-        if (API.startsWith("PASTE")) {
-          $("sub").textContent = "This page isn’t connected yet.";
-          return;
-        }
-        try {
-          const j = await (await fetch(API + "?view=public")).json();
-          items = j.items || [];
-          const n = items.reduce((s, i) => s + i.left, 0);
-          $("sub").textContent =
-            n + " item" + (n === 1 ? "" : "s") + " available to rent right now";
-          const cats = [...new Set(items.map((i) => i.cat))].sort();
-          $("c").append(...cats.map((x) => h("option", { value: x }, x)));
-          $("foot").textContent =
-            "Updated " +
-            new Date().toLocaleString([], {
-              dateStyle: "medium",
-              timeStyle: "short",
-            });
-          draw();
-        } catch (e) {
-          $("sub").textContent =
-            "Can’t load the list right now. Please try again in a minute.";
-        }
-      }
-      ["q", "c", "all"].forEach((id) => $(id).addEventListener("input", draw));
-      load();
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RHA Rentals: What’s Available</title>
+<style>
+:root{--bg:#f6f7f4;--surf:#fff;--ink:#17201c;--mute:#5d6a63;--line:#dde2dc;--green:#18453b;--on:#fff;--ok:#1d6b45;--okbg:#e4f3ea;--off:#8a5a00;--offbg:#fff1d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--surf:#18211d;--ink:#e8eee9;--mute:#9aa8a0;--line:#2a3730;--green:#5fb596;--on:#08140f;--ok:#74d3a0;--okbg:#17301f;--off:#f0c36a;--offbg:#33270d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101613;--surf:#18211d;--ink:#e8eee9;--mute:#9aa8a0;--line:#2a3730;--green:#5fb596;--on:#08140f;--ok:#74d3a0;--okbg:#17301f;--off:#f0c36a;--offbg:#33270d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--green);color:var(--on);padding:20px 16px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:600 26px/1.15 Georgia,"Times New Roman",serif;margin:0 0 4px}
+header p{margin:0;opacity:.88}
+main{max-width:860px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+input,select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0}
+input[type=search]{flex:1;min-width:180px}
+label.chk{display:flex;align-items:center;gap:6px;color:var(--mute);margin-bottom:14px}
+h2{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.row .n{flex:1;min-width:0;font-weight:600}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--okbg);color:var(--ok);white-space:nowrap}
+.tag.off{background:var(--offbg);color:var(--off)}
+.lbl{font:700 14px/1 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:5px 8px;white-space:nowrap}
+.btn{font:inherit;font-weight:600;border:1px solid var(--green);background:var(--green);color:var(--on);border-radius:6px;padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;color:var(--green)}
+.btn:disabled{opacity:.5;cursor:default}
+.cart{position:sticky;bottom:8px;background:var(--surf);border:1px solid var(--green);border-radius:10px;padding:12px;margin-top:16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.cart .row{margin:6px 0 0}
+.cart .bar{margin:10px 0 6px}
+.cart input[readonly]{flex:1;font:600 15px ui-monospace,Menlo,Consolas,monospace}
+.cart small{color:var(--mute);display:block;margin-top:6px}
+.empty,.foot{color:var(--mute);text-align:center;padding:20px}
+.foot{font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>RHA rentals: what’s available</h1><p id="sub">Loading…</p></div></header>
+<main>
+<div class="bar"><input type="search" id="q" placeholder="Search by name or label number" aria-label="Search items"><select id="c" aria-label="Category"><option value="">All categories</option></select></div>
+<label class="chk"><input type="checkbox" id="all"> Only show items that are available</label>
+<div id="list"></div>
+<div id="cart"></div>
+<div class="foot" id="foot"></div>
+</main>
+<script src="config.js"></script>
+<script>
+const API=window.RHA_API||'PASTE_YOUR_WEB_APP_URL_HERE';
+let items=[];
+const $=id=>document.getElementById(id);
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in a||{}){if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else e.setAttribute(x,a[x])}for(const c of k)e.append(c);return e};
+let cart=[];try{cart=JSON.parse(localStorage.getItem('rhaCart')||'[]')}catch(e){}
+const setCart=c=>{cart=c;try{localStorage.setItem('rhaCart',JSON.stringify(c))}catch(e){}draw();drawCart()};
+function draw(){
+const q=$('q').value.trim().toLowerCase(),c=$('c').value,only=$('all').checked,box=$('list');box.replaceChildren();
+const rs=items.filter(i=>(!only||!i.out)&&(!c||i.cat===c)&&(!q||i.item.toLowerCase().includes(q)||String(i.n)===q.replace('#','')));
+if(!rs.length){box.append(h('div',{class:'empty'},'Nothing matches.'));return}
+const g={};rs.forEach(i=>(g[i.cat]??=[]).push(i));
+Object.keys(g).sort().forEach(cat=>{box.append(h('h2',{},cat));g[cat].sort((a,b)=>a.n-b.n).forEach(i=>
+box.append(h('div',{class:'row'},h('span',{class:'lbl'},'#'+i.n),h('span',{class:'n'},i.item),h('span',{class:'tag'+(i.out?' off':'')},i.out?'Currently out':'Available'),i.out?'':(cart.includes(i.n)?h('button',{class:'btn alt',onclick:()=>setCart(cart.filter(x=>x!==i.n))},'In cart ✓'):h('button',{class:'btn',onclick:()=>setCart([...cart,i.n])},'Add')))))})}
+function drawCart(){const box=$('cart');box.replaceChildren();
+const sel=cart.map(n=>items.find(i=>i.n===n&&!i.out)).filter(Boolean);if(!sel.length)return;
+const nums=sel.map(i=>i.n).sort((a,b)=>a-b).join(', ');const f=h('input',{readonly:'','aria-label':'Label numbers',value:nums});
+const cp=h('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(nums);cp.textContent='Copied!';setTimeout(()=>cp.textContent='Copy label numbers',2000)}catch(e){f.select()}}},'Copy label numbers');
+box.append(h('b',{},'Your cart ('+sel.length+')'),...sel.map(i=>h('div',{class:'row'},h('span',{class:'lbl'},'#'+i.n),h('span',{class:'n'},i.item),h('button',{class:'btn alt','aria-label':'Remove '+i.item,onclick:()=>setCart(cart.filter(x=>x!==i.n))},'Remove'))),
+h('div',{class:'bar'},f,cp,window.RHA_FORM_URL?h('a',{class:'btn alt',href:window.RHA_FORM_URL,target:'_blank',rel:'noopener'},'Open rental form'):''),
+h('small',{},'Paste these numbers into the rental form. Adding to your cart does not reserve anything; your rental is only requested when you submit the form.'),h('button',{class:'btn alt',onclick:()=>setCart([])},'Clear cart'))}
+async function load(){
+if(API.startsWith('PASTE')){$('sub').textContent='This page isn’t connected yet.';return}
+try{const j=await(await fetch(API+'?view=public')).json();items=j.items||[];
+const n=items.filter(i=>!i.out).length;$('sub').textContent=n+' of '+items.length+' items available to rent right now';
+const cats=[...new Set(items.map(i=>i.cat))].sort();$('c').append(...cats.map(x=>h('option',{value:x},x)));
+$('foot').textContent='Updated '+new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'});draw();drawCart()}
+catch(e){$('sub').textContent='Can’t load the list right now. Please try again in a minute.'}}
+['q','c','all'].forEach(id=>$(id).addEventListener('input',draw));
+load();
+</script>
+</body>
 </html>
