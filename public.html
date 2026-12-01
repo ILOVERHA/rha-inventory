@@ -50,7 +50,7 @@ h2{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.05e
 </main>
 <script src="config.js"></script>
 <script>
-const API=window.RHA_API||'PASTE_YOUR_WEB_APP_URL_HERE';
+const API=window.RHA_API||'https://script.google.com/macros/s/AKfycbxrxsdzxAbMfEsrUIq8RoPSv_xILg60LKfe95cEjmsY9MUmFViD2DlkuZmLr2IdJ7JyOg/exec';
 let items=[];
 const $=id=>document.getElementById(id);
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in a||{}){if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else e.setAttribute(x,a[x])}for(const c of k)e.append(c);return e};
