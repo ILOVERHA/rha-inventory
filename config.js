@@ -1,3 +1,3 @@
 
-window.RHA_API = 'https://script.google.com/macros/s/AKfycby-mRpeknQ2admNLCWnCGpRxcT2sLGeq10iENzzS7AVzhiEjcDC3XgE1mRC9MIkNX95DA/exec';
+window.RHA_API = 'https://script.google.com/macros/s/AKfycbxrxsdzxAbMfEsrUIq8RoPSv_xILg60LKfe95cEjmsY9MUmFViD2DlkuZmLr2IdJ7JyOg/exec';
  
