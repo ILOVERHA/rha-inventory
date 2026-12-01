@@ -77,7 +77,7 @@ const isOpen=r=>!r.ret;
 const outNow=(n,k)=>rows.find(r=>isOpen(r)&&r.label==n&&key(r.item)===k);
 const late=r=>isOpen(r)?r.due<today:r.ret>r.due;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
-const API='https://script.google.com/macros/s/AKfycbz-4aISOps469sOFOETcx1_aXHKyeaNW3zS46AOM53PAXoqzWZLier2-QT39KErsM-PLw/exec';
+const API='https://script.google.com/macros/s/AKfycby-mRpeknQ2admNLCWnCGpRxcT2sLGeq10iENzzS7AVzhiEjcDC3XgE1mRC9MIkNX95DA/exec';
 let CODE='',locked=false,err=false;try{CODE=localStorage.getItem('rhaCode')||''}catch(e){}
 async function load(){try{const j=await(await fetch(API+'?code='+encodeURIComponent(CODE))).json();err=false;if(j.error){locked=true;loaded=true;render();return}locked=false;
 C=j.items.map(x=>mk(x.id,x.n,x.item,x.cat));S=j.supplies.map(x=>({...x,qty:Number(x.qty)||0}));rows=j.rentals.map(x=>({...x,label:Number(x.label)}));loaded=true;render()}catch(e){err=true;loaded=true;render()}}
